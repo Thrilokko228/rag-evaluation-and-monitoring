@@ -89,6 +89,7 @@ def _components():
             _store.initialize()
             _llm = OllamaService()
             _monitoring = Monitoring()
+            _monitoring.record(component="system", operation="api_start", status="success", metadata={"version": APP_VERSION})
             _pipeline = RAGPipeline(
                 vector_store=_store,
                 embedding_model=_embedding,
