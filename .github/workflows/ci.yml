@@ -25,6 +25,16 @@ jobs:
           pip install -r requirements.txt
           pip install pytest
 
+      - name: Set up Node for static frontend checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check static frontend JavaScript
+        run: |
+          node --check deployment/static/app.js
+          node --check deployment/static/config.js
+
       - name: Compile Python modules
         run: python -m compileall -q app.py api.py config.py backend ui database tests
 
@@ -48,3 +58,4 @@ jobs:
           test -f deployment/static/index.html
           test -f deployment/static/style.css
           test -f deployment/static/app.js
+          test -f deployment/static/config.js
