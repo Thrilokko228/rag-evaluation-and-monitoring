@@ -13,33 +13,59 @@ short_description: PDF chatbot with RAG evaluation, hallucination checks and LLM
 
 **PDF Chatbot + RAG Evaluation + LLMOps + RAGOps**
 
-Upload PDFs, ask document-grounded questions, inspect retrieved passages, evaluate retrieval and answer quality, analyze unsupported claims, and review pipeline monitoring.
+A complete document-grounded AI question-answering system that lets users upload PDFs, chat with their documents, inspect retrieval results, evaluate RAG quality, detect unsupported answers, and monitor LLM and RAG pipeline performance.
 
-## Hosted runtime notes
+## Tech stack
 
-- Runs as a Docker Space using the repository Dockerfile and Streamlit app.
-- Ollama is a local-only optional provider and is not bundled in this hosted Space. When Ollama is unavailable, the app uses its evidence-only response fallback.
-- The lightweight TF-IDF embedding fallback is available without downloading a transformer model. The optional sentence-transformers model can be enabled when sufficient memory and disk are available.
-- Space local storage is ephemeral unless persistent storage is enabled in the Space settings. User documents and the Chroma database are stored under /data when a persistent volume is attached.
-- Do not upload confidential documents to a public Space. Use private deployment for sensitive files.
+- Frontend: Streamlit, custom CSS, Plotly charts
+- Backend: Python 3.11, modular architecture, SQLite
+- PDF processing: PyMuPDF with page-level source tracking
+- Embeddings: sentence-transformers (all-MiniLM-L6-v2) with TF-IDF fallback
+- Vector database: ChromaDB with in-memory fallback
+- LLM: Ollama (qwen2.5:3b) locally, with evidence-only fallback
+- Evaluation: lightweight, clearly labelled proxy metrics
+- Testing: pytest
 
 ## Features
 
-- PDF knowledge base with page-level source tracking
-- Grounded PDF chatbot with citations
-- Retrieval inspector and similarity ranking
-- RAG evaluation with clearly labelled proxy metrics
-- Hallucination/faithfulness analysis
-- LLMOps and RAGOps monitoring
-- Experiment history and downloadable reports
+1. Overview dashboard with system metrics and pipeline charts
+2. PDF knowledge base: upload, extract, chunk, embed, index, delete and re-index
+3. PDF chatbot: grounded Q&A with document and page citations
+4. Retrieval inspector: inspect chunks, similarity, ranking and timing
+5. RAG evaluation: CSV upload/validation, proxy metrics and downloadable results
+6. Hallucination analysis: claim-support analysis and faithfulness proxy
+7. LLMOps monitoring: model performance, errors and latency
+8. RAGOps monitoring: ingestion, chunking, embedding and indexing status
+9. Experiment history: save and compare evaluation runs
+10. Reports: downloadable CSV and PDF reports
 
-## Metric transparency
+## Project structure
 
-Context Precision, Context Recall, Answer Relevance, and Faithfulness are lightweight proxy metrics, not genuine RAGAS scores. Genuine judge-based RAGAS evaluation requires a configured judge model. The hosted app does not pretend that Ollama is running when it is not.
+- app.py: Streamlit entry point
+- config.py: paths and runtime configuration
+- backend/: PDF processing, chunking, embeddings, vector store, retrieval, RAG pipeline, evaluation, hallucination analysis and monitoring
+- database/: SQLite persistence and models
+- ui/: dashboard, knowledge base, chatbot, inspector, evaluation, monitoring, experiments and reports
+- assets/: custom CSS
+- tests/: pytest suite
+- deployment/: Hugging Face deployment notes and static UI preview
 
-## Local development
+## Local setup (Windows PowerShell)
 
-See the full project README at https://github.com/Thrilokko228/rag-evaluation-and-monitoring for local setup, optional Ollama configuration, tests, and architecture.
+```powershell
+.\\scripts\\setup.ps1
+.\\scripts\\start.ps1
+```
+
+Open http://localhost:8501. Ollama is optional; for local generation install Ollama and run `ollama pull qwen2.5:3b`.
+
+## Hugging Face
+
+The full Streamlit application is packaged with the root Dockerfile and listens on port 7860. Hosted Ollama is not bundled; the evidence-only fallback is used when Ollama is unavailable. Set up persistent Space storage to keep uploaded PDFs, ChromaDB indexes, monitoring history and cached models under /data. Hugging Face rejected creation of a Docker Space in this account with HTTP 402 (billing/payment method or PRO subscription required), so the currently published Space is a static frontend preview, not the full backend.
+
+## Evaluation metric transparency
+
+Context Precision, Context Recall, Answer Relevance and Faithfulness are lightweight proxies based on embedding/term overlap, not genuine RAGAS scores. Genuine judge-based RAGAS evaluation requires a configured LLM judge. The application must not present proxy scores as official RAGAS measurements.
 
 ## License
 
