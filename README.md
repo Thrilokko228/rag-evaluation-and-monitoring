@@ -57,6 +57,12 @@ A complete document-grounded AI question-answering system that lets users upload
 - tests/: pytest suite
 - deployment/: Hugging Face deployment notes and static UI preview
 
+## Live website connection (private Tailscale)
+
+The Hugging Face Static Space now includes a live workspace for PDF upload, Ollama chat, citations and monitoring. The backend runs on your Windows PC through FastAPI and remains private behind Tailscale HTTPS. See [`deployment/LIVE_BACKEND.md`](deployment/LIVE_BACKEND.md). After setup, run `.\scripts\start-live.ps1` from PowerShell. The website uses the private endpoint on port 8443; the PC must be awake and the browser device must be signed in to the same Tailscale network. Never expose Ollama port 11434 or publish the backend through Tailscale Funnel.
+
+API endpoints: `/health`, `/api/documents`, `/api/chat`, `/api/evaluate`, `/api/monitoring`.
+
 ## Local setup (Windows PowerShell)
 
 ```powershell
