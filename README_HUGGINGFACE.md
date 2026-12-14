@@ -1,46 +1,30 @@
-# RAG Evaluation and Monitoring — Hugging Face Deployment
+# Hugging Face deployment
 
-## Overview
+This repository deploys the full Python/Streamlit application as a Hugging Face Docker Space.
 
-This project is a local-first RAG evaluation and monitoring system. This document
-describes how to deploy it on Hugging Face.
+## Deployment configuration
 
-## Repositories
+- Space ID: thrilokkotapati/rag-evaluation-and-monitoring
+- SDK: Docker
+- Entrypoint: root Dockerfile
+- Port: 7860
+- Python: 3.11
+- Hosted LLM: evidence-only fallback when Ollama is unavailable
+- Embeddings: TF-IDF fallback by default; sentence-transformers is optional
 
-- **GitHub source:** https://github.com/<your-username>/rag-evaluation-and-monitoring
-- **Hugging Face Model:** https://huggingface.co/<your-username>/rag-evaluation-embedding-model
-- **Hugging Face Space:** https://huggingface.co/spaces/<your-username>/rag-evaluation-and-monitoring
+## Data and persistence
 
-## Deployment Targets
+The container sets RAG_DATA_DIR=/data and HF_HOME=/data/.cache/huggingface. Attach persistent storage to the Space if uploaded PDFs, ChromaDB indexes, monitoring history, and cached models must survive container restarts. Without persistent storage, the Space filesystem is ephemeral.
 
-### Target 1: Free Static Demo (Hugging Face Static Space)
+## Important limitations
 
-A polished HTML/CSS/JS frontend demonstrating the project features using sample
-data. Deploy the contents of `deployment/static/` as a Hugging Face Static Space.
-No backend, no Ollama, no compute cost.
+- Ollama is not installed in the hosted container. It remains supported for local development when the Ollama service is reachable.
+- The free CPU runtime has finite RAM, CPU, and disk. Large PDFs, concurrent users, and transformer models may exceed those limits.
+- Evaluation metrics currently implemented as lightweight proxies must be described as proxies, not as official RAGAS scores.
+- Do not use a public Space for confidential documents.
 
-Labelled as demo/sample data — never presented as live model output.
+## Deploy
 
-### Target 2: Full Application
+Create a Docker Space named rag-evaluation-and-monitoring under the Hugging Face account, then upload the repository contents (including the root Dockerfile). Hugging Face builds and starts the Streamlit app on port 7860.
 
-The complete Streamlit app (`app.py`) runs locally with Ollama and a local
-vector store. Hugging Face Spaces free tier does not guarantee the CPU compute
-needed to run a Streamlit + Python backend, so the full app is kept
-deployment-ready but is not hosted live unless eligible free compute becomes
-available.
-
-Ollama is optional and remains a local-only feature. The hosted demo does not
-require Ollama.
-
-## Static Files
-
-- `deployment/static/index.html`
-- `deployment/static/style.css`
-- `deployment/static/app.js`
-
-## Model
-
-Embedding model: `sentence-transformers/all-MiniLM-L6-v2` (referenced from
-Hugging Face Hub, not redistributed).
-
-See `deployment/huggingface/README.md` for the model card.
+The separate deployment/static/ folder is an offline UI mock/demo and is not the full RAG backend.
