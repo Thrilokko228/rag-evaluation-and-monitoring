@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAG Evaluation and Monitoring — Demo</title>
+<title>RAG Evaluation and Monitoring — RAGOps Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -12,7 +12,7 @@
 
 <!-- Navbar -->
 <nav class="navbar">
-  <div class="nav-brand">📚 RAG Evaluation &amp; Monitoring</div>
+  <div class="nav-brand">📚 RAG Evaluation</div>
   <div class="nav-links">
     <a href="#overview">Overview</a>
     <a href="#architecture">Architecture</a>
@@ -22,15 +22,15 @@
     <a href="#github">GitHub</a>
     <a href="#model">Model</a>
   </div>
-  <a href="https://github.com" class="nav-btn" target="_blank" rel="noopener">View Source</a>
+  <a href="https://github.com/Thrilokko228/rag-evaluation-and-monitoring" class="nav-btn" target="_blank" rel="noopener">View Source</a>
 </nav>
 
 <!-- Hero -->
 <section class="hero">
   <div class="hero-inner">
-    <h1>RAG Evaluation and Monitoring</h1>
+    <h1>RAG Evaluation</h1>
     <p class="hero-sub">Evaluate. Monitor. Improve.</p>
-    <p class="hero-note"><strong>Demo mode — static frontend with sample data.</strong> No live model, no Ollama, no backend.</p>
+    <p class="hero-note"><strong>Public learning dashboard · private live workspace.</strong> The website is public, but live PDF processing and Ollama inference run only on your Windows PC through your private Tailscale network. Your PC must be awake, the API running, and this browser signed in to the same tailnet. Sample metrics below are demo data, never live results.</p>
   </div>
 </section>
 
@@ -57,7 +57,7 @@
 <!-- Architecture -->
 <section id="architecture" class="section bg-surface">
   <h2>Architecture</h2>
-  <p class="section-note">Modular, local-first pipeline: PDF → Chunk → Embed → Vector Store → Retrieve → LLM → Evaluate → Monitor.</p>
+  <p class="section-note">End-to-end local-first RAG lifecycle. Each stage records provenance and timing so retrieval quality and operational health can be inspected.</p>
   <div class="arch-flow" role="img" aria-label="RAG pipeline architecture diagram">
     <div class="step">PDF Upload</div>
     <div class="arrow">▾</div>
@@ -77,7 +77,13 @@
   </div>
 </section>
 
-<!-- Features -->
+<div class="grid grid-3" style="margin-top:22px">
+    <div class="card"><div class="card-title">1 · Ingestion and indexing</div><p>PDF upload → page-aware text extraction → overlapping chunks → 384-dimensional embeddings → persistent ChromaDB vectors with document and page metadata.</p></div>
+    <div class="card"><div class="card-title">2 · Grounded question answering</div><p>User question → query embedding → top-k similarity retrieval → evidence passed to Ollama qwen2.5:3b → answer with source document and page references.</p></div>
+    <div class="card"><div class="card-title">3 · Evaluation and operations</div><p>CSV question/reference dataset → clearly labelled proxy quality metrics → latency, errors, ingestion events and model availability stored in local SQLite monitoring.</p></div>
+  </div>
+  <div class="callout"><strong>Deployment boundary:</strong> Hugging Face hosts this static interface only. FastAPI runs on the Windows PC at 127.0.0.1:8010; Tailscale Serve exposes it privately on HTTPS port 8443. Ollama stays on localhost:11434. PDFs, ChromaDB and SQLite data stay on the PC. No public API, port forwarding or Tailscale Funnel is used.</div>
+  <!-- Features -->
 <section id="features" class="section">
   <h2>Features</h2>
   <div class="grid grid-4">
@@ -164,21 +170,22 @@
     <div class="card link-card">
       <div class="card-title">📘 GitHub Source</div>
       <p>Complete source code, tests, CI, and deployment configuration.</p>
-      <a href="https://github.com" class="btn" target="_blank" rel="noopener">Open GitHub Repo</a>
+      <a href="https://github.com/Thrilokko228/rag-evaluation-and-monitoring" class="btn" target="_blank" rel="noopener">Open GitHub Repo</a>
     </div>
     <div class="card link-card">
       <div class="card-title">🤗 Embedding Model</div>
       <p>all-MiniLM-L6-v2 model card and usage instructions.</p>
-      <a href="https://huggingface.co" class="btn" target="_blank" rel="noopener">Open Model Repo</a>
+      <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" class="btn" target="_blank" rel="noopener">Open Model Repo</a>
     </div>
   </div>
-  <p class="section-note" style="margin-top:12px;"><strong>Note:</strong> Replace placeholder links with your actual repository URLs before publishing.</p>
+  <p class="section-note" style="margin-top:12px;"><strong>Note:</strong> The GitHub link points to the project source repository.</p>
 </section>
 
 <footer>
-  RAG Evaluation and Monitoring • Local-first RAG evaluation &amp; monitoring • Demo frontend
+  RAG Evaluation • Local-first RAG evaluation &amp; monitoring • Demo frontend
 </footer>
 
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
