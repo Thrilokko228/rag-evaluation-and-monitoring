@@ -59,6 +59,14 @@ A complete document-grounded AI question-answering system that lets users upload
 
 ## Live website connection (private Tailscale)
 
+**One-command Windows bootstrap (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/Thrilokko228/rag-evaluation-and-monitoring/main/scripts/bootstrap-live.ps1 | iex
+```
+
+This clones/fast-forwards the project at `E:\\RAG_Evaluation_and_Monitoring`, preserves and refuses to overwrite uncommitted local changes, installs the Python dependencies, starts Ollama if needed, launches FastAPI, configures private Tailscale HTTPS on port 8443, and checks the health endpoint. It does not download the Ollama model automatically.
+
 The Hugging Face Static Space now includes a live workspace for PDF upload, Ollama chat, citations and monitoring. The backend runs on your Windows PC through FastAPI and remains private behind Tailscale HTTPS. See [`deployment/LIVE_BACKEND.md`](deployment/LIVE_BACKEND.md). After setup, run `.\scripts\start-live.ps1` from PowerShell. The website uses the private endpoint on port 8443; the PC must be awake and the browser device must be signed in to the same Tailscale network. Never expose Ollama port 11434 or publish the backend through Tailscale Funnel.
 
 API endpoints: `/health`, `/api/documents`, `/api/chat`, `/api/evaluate`, `/api/monitoring`.
