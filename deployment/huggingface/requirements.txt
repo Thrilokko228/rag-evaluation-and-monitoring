@@ -1,0 +1,6 @@
+streamlit
+plotly
+pypdf
+PyMuPDF
+chromadb
+fpdf2

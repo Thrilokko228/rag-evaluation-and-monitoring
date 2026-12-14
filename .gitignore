@@ -1,0 +1,48 @@
+# RAG Evaluation and Monitoring
+## Git ignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+env.bat/
+venv.bat/
+
+# Virtual environment
+.venv/
+
+# Streamlit
+.streamlit/
+
+# Local data & storage (do not commit)
+data/
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Secrets
+.env
+*.key
+*.pem
+
+# Build
+dist/
+build/
+*.egg-info/

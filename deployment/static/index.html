@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG Evaluation and Monitoring — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-brand">📚 RAG Evaluation &amp; Monitoring</div>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#features">Features</a>
+    <a href="#demo">Demo</a>
+    <a href="#monitoring">Monitoring</a>
+    <a href="#github">GitHub</a>
+    <a href="#model">Model</a>
+  </div>
+  <a href="https://github.com" class="nav-btn" target="_blank" rel="noopener">View Source</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1>RAG Evaluation and Monitoring</h1>
+    <p class="hero-sub">Evaluate. Monitor. Improve.</p>
+    <p class="hero-note"><strong>Demo mode — static frontend with sample data.</strong> No live model, no Ollama, no backend.</p>
+  </div>
+</section>
+
+<!-- Overview -->
+<section id="overview" class="section">
+  <h2>Overview</h2>
+  <p>A complete document-grounded AI question-answering system for RAG evaluation, monitoring, and LLMOps/RAGOps.</p>
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="card-title">📄 PDF Chatbot</div>
+      <p>Upload PDFs, chat with your documents, and get grounded answers with page-level citations.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🔎 Retrieval Inspector</div>
+      <p>Inspect retrieved chunks, similarity scores, ranking, and retrieval timing.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 RAG Evaluation</div>
+      <p>Context Precision, Context Recall, Answer Relevance, Faithfulness, and latency metrics.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture -->
+<section id="architecture" class="section bg-surface">
+  <h2>Architecture</h2>
+  <p class="section-note">Modular, local-first pipeline: PDF → Chunk → Embed → Vector Store → Retrieve → LLM → Evaluate → Monitor.</p>
+  <div class="arch-flow" role="img" aria-label="RAG pipeline architecture diagram">
+    <div class="step">PDF Upload</div>
+    <div class="arrow">▾</div>
+    <div class="step">Text Extraction<br>(page tracking)</div>
+    <div class="arrow">▾</div>
+    <div class="step">Chunking<br>(size + overlap)</div>
+    <div class="arrow">▾</div>
+    <div class="step">Embeddings<br>(all-MiniLM-L6-v2)</div>
+    <div class="arrow">▾</div>
+    <div class="step">ChromaDB<br>(persistent)</div>
+    <div class="arrow">▾</div>
+    <div class="step">Retrieval</div>
+    <div class="arrow">▾</div>
+    <div class="step">Ollama LLM<br>(qwen2.5:3b)</div>
+    <div class="arrow">▾</div>
+    <div class="step">Evaluation +<br>Monitoring</div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="section">
+  <h2>Features</h2>
+  <div class="grid grid-4">
+    <div class="card feature">
+      <span class="badge">A</span>
+      <div class="card-title">Overview Dashboard</div>
+      <p>Pipeline health, latency, failed requests, Ollama status, charts.</p>
+    </div>
+    <div class="card feature">
+      <span class="badge">B</span>
+      <div class="card-title">PDF Knowledge Base</div>
+      <p>Upload, index, delete, re-index, duplicate detection, metadata.</p>
+    </div>
+    <div class="card feature">
+      <span class="badge">C</span>
+      <div class="card-title">PDF Chatbot</div>
+      <p>Grounded Q&A with citations, conversation history, follow-ups.</p>
+    </div>
+    <div class="card feature">
+      <span class="badge">D</span>
+      <div class="card-title">Retrieval Inspector</div>
+      <p>Adjust top-k, inspect chunks, similarity, ranking, timing.</p>
+    </div>
+    <div class="card feature">
+      <span class="badge">E</span>
+      <div class="card-title">RAG Evaluation</div>
+      <p>CSV upload/validation, proxy metrics, download results.</p>
+    </div>
+    <div class="card feature">
+      <span class="badge">F</span>
+      <div class="card-title">Hallucination Analysis</div>
+      <p>Claim-support check, faithfulness score, unsupported claims.</p>
+    </div>
+    <div class="card feature">
+      <span class="badge">G</span>
+      <div class="card-title">LLMOps Monitoring</div>
+      <p>Model performance, errors, latency, token usage (SQLite).</p>
+    </div>
+    <div class="card feature">
+      <span class="badge">H</span>
+      <div class="card-title">RAGOps Monitoring</div>
+      <p>Ingestion, chunking, embedding, indexing pipeline health.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Demo -->
+<section id="demo" class="section bg-surface">
+  <h2>Sample Evaluation Dashboard (Demo)</h2>
+  <p class="section-note">Sample data only — not live model output.</p>
+  <div class="grid grid-4">
+    <div class="metric-card"><div class="m-label">Context Precision</div><div class="m-value">0.82</div></div>
+    <div class="metric-card"><div class="m-label">Context Recall</div><div class="m-value">0.76</div></div>
+    <div class="metric-card"><div class="m-label">Answer Relevance</div><div class="m-value">0.89</div></div>
+    <div class="metric-card"><div class="m-label">Faithfulness</div><div class="m-value">0.81</div></div>
+  </div>
+  <div class="chart-placeholder" style="margin-top:16px;">
+    <div class="chart-title">Sample retrieval latency by query (ms)</div>
+    <canvas id="latencyChart" width="700" height="240"></canvas>
+  </div>
+  <div class="callout">
+    <strong>Sample chatbot interaction:</strong><br>
+    Q: "What is the capital of France?"<br>
+    A: "Paris is the capital of France." <span class="cite">[geo.pdf, p.1]</span><br>
+    <em>Evidence: The capital of France is Paris.</em>
+  </div>
+</section>
+
+<!-- Monitoring -->
+<section id="monitoring" class="section">
+  <h2>LLMOps &amp; RAGOps Monitoring</h2>
+  <p class="section-note">Persisted locally in SQLite. Tracks requests, failures, latency, ingestion, and pipeline events.</p>
+  <div class="grid grid-3">
+    <div class="card"><div class="card-title">LLMOps</div><p>Model name, request count, success/failed, latency, tokens, errors.</p></div>
+    <div class="card"><div class="card-title">RAGOps</div><p>PDF ingestion, chunking, embedding, vector indexing status and history.</p></div>
+    <div class="card"><div class="card-title">Experiments</div><p>Save and compare evaluation runs with full parameter context.</p></div>
+  </div>
+</section>
+
+<!-- Links -->
+<section id="github" class="section bg-surface">
+  <h2>Repositories</h2>
+  <div class="grid grid-2">
+    <div class="card link-card">
+      <div class="card-title">📘 GitHub Source</div>
+      <p>Complete source code, tests, CI, and deployment configuration.</p>
+      <a href="https://github.com" class="btn" target="_blank" rel="noopener">Open GitHub Repo</a>
+    </div>
+    <div class="card link-card">
+      <div class="card-title">🤗 Embedding Model</div>
+      <p>all-MiniLM-L6-v2 model card and usage instructions.</p>
+      <a href="https://huggingface.co" class="btn" target="_blank" rel="noopener">Open Model Repo</a>
+    </div>
+  </div>
+  <p class="section-note" style="margin-top:12px;"><strong>Note:</strong> Replace placeholder links with your actual repository URLs before publishing.</p>
+</section>
+
+<footer>
+  RAG Evaluation and Monitoring • Local-first RAG evaluation &amp; monitoring • Demo frontend
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

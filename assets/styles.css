@@ -1,0 +1,190 @@
+/* RAG Evaluation and Monitoring - Custom CSS */
+/* Deep navy/black theme with cyan, electric-blue, violet accents */
+
+:root {
+  --bg: #0b1021;
+  --bg-card: #121933;
+  --bg-surface: #162142;
+  --text: #e8eefb;
+  --text-muted: #9fb0d1;
+  --cyan: #22d3ee;
+  --cyan-dim: #0f6e8a;
+  --blue: #3b82f6;
+  --violet: #8b5cf6;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --green: #22c55e;
+  --border: #25305a;
+}
+
+html, body, [data-testid="stAppViewContainer"] {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+[data-testid="stAppViewContainer"] > .main {
+  background: transparent !important;
+}
+
+[data-testid="stSidebar"] {
+  background: #0c1228 !important;
+  border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] .css-1d391kg,
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label {
+  color: var(--text) !important;
+}
+
+.app-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 24px 24px 8px 24px;
+  animation: fadeIn 0.6s ease;
+}
+.app-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin: 0;
+  background: linear-gradient(90deg, var(--text), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.app-subtitle {
+  font-size: 0.95rem;
+  color: var(--cyan);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.4px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 10px 0;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+}
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cyan);
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-body {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.card-success { border-color: var(--green); }
+.card-success .card-title { color: var(--green); }
+.card-error { border-color: var(--red); }
+.card-error .card-title { color: var(--red); }
+.card-warning { border-color: var(--amber); }
+.card-warning .card-title { color: var(--amber); }
+
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+}
+.metric-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.metric-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+}
+.metric-delta {
+  font-size: 0.75rem;
+  margin-top: 4px;
+  color: var(--cyan);
+}
+
+.notif {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin: 8px 0;
+  animation: slideIn 0.3s ease;
+}
+.notif-success { background: rgba(34,197,94,0.12); border-left: 4px solid var(--green); color: var(--green); }
+.notif-error { background: rgba(239,68,68,0.12); border-left: 4px solid var(--red); color: var(--red); }
+.notif-warn { background: rgba(245,158,11,0.12); border-left: 4px solid var(--amber); color: var(--amber); }
+.notif-info { background: rgba(34,211,238,0.12); border-left: 4px solid var(--cyan); color: var(--cyan); }
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.pill-neutral { background: var(--bg-surface); color: var(--text-muted); border: 1px solid var(--border); }
+.pill-success { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid var(--green); }
+.pill-error { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid var(--red); }
+.pill-info { background: rgba(34,211,238,0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+
+/* Expanders & inputs tweaks */
+.stExpander > div > div {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border) !important;
+}
+.stTextInput > div > div > input,
+.stTextArea > div > div > textarea,
+.stSelectbox > div > div > div {
+  background: #0f172a !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+
+div.stButton > button {
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 700;
+}
+div.stButton > button:hover {
+  filter: brightness(1.1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Hide Streamlit branding */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header[data-testid="stHeader"] {display: none;}

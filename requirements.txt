@@ -1,0 +1,18 @@
+# RAG Evaluation and Monitoring - dependencies
+# Local-first, no paid APIs, no Docker.
+
+streamlit>=1.28,<2.0
+plotly>=5.0,<6.0
+pypdf>=3.0,<5.0
+PyMuPDF>=1.23,<2.0
+chromadb>=0.4,<1.0
+pytest>=7.0,<9.0
+python-dotenv>=0.19,<1.0
+requests>=2.28,<3.0
+
+# Optional semantic embeddings (sentence-transformers pulls torch, ~2GB).
+# Comment out if too heavy for 8 GB RAM; a TF-IDF fallback is provided.
+# sentence-transformers>=2.2,<4.0
+
+# Report generation (PDF reports)
+fpdf2>=2.7,<3.0
