@@ -11,10 +11,10 @@ short_description: PDF chatbot with RAG evaluation, hallucination checks and LLM
 
 # RAG Evaluation and Monitoring
 
-[![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97-Hugging%20Face%20Demo-yellow)](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation-and-monitoring)
+[![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97-Hugging%20Face%20Demo-yellow)](https://thrilokkotapati-rag-evaluation.static.hf.space/)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Source%20Code-black?logo=github)](https://github.com/Thrilokko228/rag-evaluation-and-monitoring)
 
-**Live Hugging Face preview:** https://huggingface.co/spaces/thrilokkotapati/rag-evaluation-and-monitoring  
+**Live Hugging Face preview:** https://thrilokkotapati-rag-evaluation.static.hf.space/  
 **GitHub source:** https://github.com/Thrilokko228/rag-evaluation-and-monitoring  
 **More Hugging Face projects:** https://huggingface.co/thrilokkotapati
 
@@ -65,9 +65,9 @@ A complete document-grounded AI question-answering system that lets users upload
 irm https://raw.githubusercontent.com/Thrilokko228/rag-evaluation-and-monitoring/main/scripts/bootstrap-live.ps1 | iex
 ```
 
-This clones/fast-forwards the project at `E:\\RAG_Evaluation_and_Monitoring`, preserves and refuses to overwrite uncommitted local changes, installs the Python dependencies, starts Ollama if needed, launches FastAPI, configures private Tailscale HTTPS on port 8443, and checks the health endpoint. It does not download the Ollama model automatically.
+This clones/fast-forwards the project at `E:\\gen_ai_ml projects\\RAG_Evaluation_and_Monitoring`, preserves and refuses to overwrite uncommitted local changes, installs the Python dependencies, starts Ollama if needed, launches FastAPI, configures private Tailscale HTTPS on port 8443, and checks the health endpoint. It does not download the Ollama model automatically.
 
-The Hugging Face Static Space now includes a live workspace for PDF upload, Ollama chat, citations and monitoring. The backend runs on your Windows PC through FastAPI and remains private behind Tailscale HTTPS. See [`deployment/LIVE_BACKEND.md`](deployment/LIVE_BACKEND.md). After setup, run `.\scripts\start-live.ps1` from PowerShell. The website uses the private endpoint on port 8443; the PC must be awake and the browser device must be signed in to the same Tailscale network. Never expose Ollama port 11434 or publish the backend through Tailscale Funnel.
+The Hugging Face Static Space hosts the public frontend and live workspace UI. The RAG backend runs on your Windows PC through FastAPI and is reachable only through private Tailscale HTTPS on port 8443. The PC must be awake, the API must be running, and the browser device must be signed in to the same tailnet. The static site may load while live actions are unavailable. See [`deployment/LIVE_BACKEND.md`](deployment/LIVE_BACKEND.md). Never expose Ollama port 11434 or publish the backend through Tailscale Funnel.
 
 API endpoints: `/health`, `/api/documents`, `/api/chat`, `/api/evaluate`, `/api/monitoring`.
 
@@ -82,7 +82,7 @@ Open http://localhost:8501. Ollama is optional; for local generation install Oll
 
 ## Hugging Face deployment
 
-The live frontend preview is available at [RAG Evaluation and Monitoring on Hugging Face](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation-and-monitoring). Browse the other public projects on the [Hugging Face profile](https://huggingface.co/thrilokkotapati).
+The live frontend preview is available at [RAG Evaluation and Monitoring on Hugging Face](https://thrilokkotapati-rag-evaluation.static.hf.space/). Browse the other public projects on the [Hugging Face profile](https://huggingface.co/thrilokkotapati).
 
 The full Streamlit application is packaged with the root Dockerfile and listens on port 7860. Hosted Ollama is not bundled; the evidence-only fallback is used when Ollama is unavailable. Set up persistent Space storage to keep uploaded PDFs, ChromaDB indexes, monitoring history and cached models under /data. Hugging Face rejected creation of a Docker Space in this account with HTTP 402 (billing/payment method or PRO subscription required), so the currently published Space is a static frontend preview, not the full backend.
 
