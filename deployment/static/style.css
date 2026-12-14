@@ -132,3 +132,17 @@ footer {
   .hero { padding: 48px 16px 30px; }
   .section { padding: 40px 16px; }
 }
+
+/* Architecture details and responsive live workspace */
+.arch-flow { max-width: 760px; margin: 0 auto; }
+.arch-flow .step { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 13px 18px; text-align: center; font-weight: 700; color: var(--text); }
+.arch-flow .arrow { color: var(--cyan); text-align: center; font-size: 1.25rem; line-height: 1.5; }
+#live-rag-panel { max-width: 1180px; margin: 0 auto; }
+#live-rag-panel input, #live-rag-panel textarea { font: inherit; }
+#live-rag-panel button:disabled { opacity: .55; cursor: wait; }
+#rag-connection-help code { color: #a5f3fc; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  #live-rag-panel > div { padding: 14px !important; }
+  #live-rag-panel button { max-width: 100%; }
+  .arch-flow .step { font-size: .9rem; }
+}
