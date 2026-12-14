@@ -6,6 +6,7 @@ Expose remotely only through an authenticated private Tailscale Serve route.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import tempfile
@@ -75,7 +76,7 @@ def authorize(authorization: str | None = Header(default=None)) -> None:
     # Set RAG_API_KEY as an additional shared-secret layer if desired.
     if API_KEY:
         supplied = (authorization or "").removeprefix("Bearer ").strip()
-        if not supplied or not hashlib.sha256(supplied.encode()).digest() == hashlib.sha256(API_KEY.encode()).digest():
+        if not supplied or not hmac.compare_digest(supplied, API_KEY):
             raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
