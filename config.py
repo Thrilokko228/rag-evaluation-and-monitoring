@@ -9,7 +9,7 @@ from pathlib import Path
 # Project paths
 # ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.getenv("RAG_DATA_DIR", str(BASE_DIR / "data"))).expanduser()
 DOCUMENTS_DIR = DATA_DIR / "documents"
 VECTOR_STORE_DIR = DATA_DIR / "vector_store"
 UPLOADS_DIR = DATA_DIR / "uploads"
