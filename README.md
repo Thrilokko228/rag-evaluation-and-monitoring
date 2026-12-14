@@ -11,6 +11,13 @@ short_description: PDF chatbot with RAG evaluation, hallucination checks and LLM
 
 # RAG Evaluation and Monitoring
 
+[![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97-Hugging%20Face%20Demo-yellow)](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation-and-monitoring)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Source%20Code-black?logo=github)](https://github.com/Thrilokko228/rag-evaluation-and-monitoring)
+
+**Live Hugging Face preview:** https://huggingface.co/spaces/thrilokkotapati/rag-evaluation-and-monitoring  
+**GitHub source:** https://github.com/Thrilokko228/rag-evaluation-and-monitoring  
+**More Hugging Face projects:** https://huggingface.co/thrilokkotapati
+
 **PDF Chatbot + RAG Evaluation + LLMOps + RAGOps**
 
 A complete document-grounded AI question-answering system that lets users upload PDFs, chat with their documents, inspect retrieval results, evaluate RAG quality, detect unsupported answers, and monitor LLM and RAG pipeline performance.
@@ -59,7 +66,9 @@ A complete document-grounded AI question-answering system that lets users upload
 
 Open http://localhost:8501. Ollama is optional; for local generation install Ollama and run `ollama pull qwen2.5:3b`.
 
-## Hugging Face
+## Hugging Face deployment
+
+The live frontend preview is available at [RAG Evaluation and Monitoring on Hugging Face](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation-and-monitoring). Browse the other public projects on the [Hugging Face profile](https://huggingface.co/thrilokkotapati).
 
 The full Streamlit application is packaged with the root Dockerfile and listens on port 7860. Hosted Ollama is not bundled; the evidence-only fallback is used when Ollama is unavailable. Set up persistent Space storage to keep uploaded PDFs, ChromaDB indexes, monitoring history and cached models under /data. Hugging Face rejected creation of a Docker Space in this account with HTTP 402 (billing/payment method or PRO subscription required), so the currently published Space is a static frontend preview, not the full backend.
 
