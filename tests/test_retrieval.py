@@ -22,3 +22,35 @@ def test_retriever_empty_store():
     assert isinstance(response, RetrievalResponse)
     assert response.empty is True
     assert response.results == []
+
+
+def test_vector_store_numpy_fallback_query_encodes_query():
+    from backend.chunking import Chunk
+
+    embedder = EmbeddingModel()
+    embedder.initialize(sample_texts=["cats are friendly pets", "cars use engines"])
+    store = VectorStore(
+        collection_name="retrieval_fallback_test",
+        embedding_model=embedder,
+        in_memory=True,
+    )
+    store.initialize()
+    # Force the documented NumPy fallback regardless of whether ChromaDB is installed.
+    store._use_chroma = False
+    store._client = None
+    store._collection = None
+
+    chunks = [
+        Chunk(
+            text="cats are friendly pets",
+            document_name="pets.pdf",
+            document_path="pets.pdf",
+            page_number=1,
+            chunk_index=0,
+        )
+    ]
+    store.add_chunks(chunks, [embedder.encode_one(chunks[0].text)])
+
+    results = store.query("friendly cats", top_k=1)
+    assert len(results) == 1
+    assert results[0].document_name == "pets.pdf"
