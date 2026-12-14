@@ -6,6 +6,19 @@ New-Item -ItemType Directory -Force -Path $logs | Out-Null
 if (-not (Test-Path $python)) { throw "Virtual environment missing. Run .\scripts\setup.ps1 first." }
 if (-not (Get-Command tailscale -ErrorAction SilentlyContinue)) { throw "Tailscale CLI is not installed or not on PATH." }
 
+# Start Ollama if its local API is not already responding.
+if (Get-Command ollama -ErrorAction SilentlyContinue) {
+  try { Invoke-RestMethod "http://127.0.0.1:11434/api/tags" -TimeoutSec 2 | Out-Null }
+  catch {
+    Start-Process -FilePath (Get-Command ollama).Source -ArgumentList "serve" -WindowStyle Hidden
+    Start-Sleep -Seconds 4
+  }
+  try {
+    $tags = Invoke-RestMethod "http://127.0.0.1:11434/api/tags" -TimeoutSec 4
+    if (-not ($tags.models.name -contains "qwen2.5:3b")) { Write-Warning "Ollama is online, but qwen2.5:3b is not installed. Install it once with: ollama pull qwen2.5:3b" }
+  } catch { Write-Warning "Ollama API is not responding. The API will start in evidence-only mode until Ollama is available." }
+} else { Write-Warning "Ollama CLI not found. The API will start without live generation." }
+
 Set-Location $projectDir
 $existing = Get-NetTCPConnection -LocalPort 8010 -State Listen -ErrorAction SilentlyContinue
 if (-not $existing) {
