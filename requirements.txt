@@ -16,3 +16,9 @@ requests>=2.28,<3.0
 
 # Report generation (PDF reports)
 fpdf2>=2.7,<3.0
+
+# FastAPI bridge for the Hugging Face static frontend
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.27,<1.0
+python-multipart>=0.0.9,<1.0
+httpx>=0.24,<1.0
