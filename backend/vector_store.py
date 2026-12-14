@@ -182,6 +182,8 @@ class VectorStore:
         # Fallback in-memory cosine search
         if not self._fallback_embeddings:
             return []
+        # Encode the query with the same embedder used for indexed chunks.
+        q_emb = embed_model.encode_one(query_text)
         emb_arr = np.asarray(self._fallback_embeddings, dtype="float32")
         q_arr = np.asarray(q_emb, dtype="float32")
         # Cosine similarity (vectors are normalized)
