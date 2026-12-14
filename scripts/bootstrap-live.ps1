@@ -1,6 +1,6 @@
 # One-time bootstrap: clone/update project, install dependencies, start Ollama/API, and enable private Tailscale HTTPS.
 $ErrorActionPreference = "Stop"
-$projectDir = "E:\RAG_Evaluation_and_Monitoring"
+$projectDir = "E:\gen_ai_ml projects\RAG_Evaluation_and_Monitoring"
 $repoUrl = "https://github.com/Thrilokko228/rag-evaluation-and-monitoring.git"
 $tailnetUrl = "https://thrilokkotapati.tail9e9f91.ts.net:8443"
 
