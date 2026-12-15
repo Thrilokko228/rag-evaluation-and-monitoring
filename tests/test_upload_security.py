@@ -52,7 +52,7 @@ def test_rejects_page_limit(monkeypatch):
     data = doc.tobytes()
     doc.close()
     monkeypatch.setattr("backend.upload_security.shutil.which", lambda _: None)
-    with pytest.raises(ValueError, match="2-page limit"):
+    with pytest.raises(ValueError, match="1-page limit"):
         inspect_pdf_upload(data, "many.pdf", max_bytes=1024 * 1024, max_pages=1)
 
 
