@@ -197,7 +197,8 @@ async def upload_document(file: UploadFile = File(...)):
             record = {
                 "filename": safe_filename, "sha256": digest,
                 "pages": document.num_pages, "characters": document.total_chars,
-                "chunks": count, "indexed_at": time.time(), "status": "indexed",\n                "antivirus": inspection.antivirus, "security_validation": "passed",
+                "chunks": count, "indexed_at": time.time(), "status": "indexed",
+                "antivirus": inspection.antivirus, "security_validation": "passed",
             }
             rows.append(record)
             _save_documents(rows)
