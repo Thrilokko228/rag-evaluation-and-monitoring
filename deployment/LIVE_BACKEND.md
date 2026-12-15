@@ -12,7 +12,8 @@ Ollama remains bound to localhost (11434); do not expose that port publicly. The
 4. Open the Hugging Face website from a device signed in to the same Tailscale network. The public static site is accessible to everyone, but its live backend is private to your tailnet.
 
 ## API endpoints
-- GET /health
+- GET /health (lightweight liveness check; does not load models)
+- GET /ready (authenticated deep readiness check for Ollama, embeddings and ChromaDB)
 - GET /api/documents
 - POST /api/documents (multipart field: file; PDF only; 20 MB default limit)
 - POST /api/chat (JSON: question, optional top_k)
