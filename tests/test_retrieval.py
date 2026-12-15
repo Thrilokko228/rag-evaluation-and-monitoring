@@ -54,3 +54,23 @@ def test_vector_store_numpy_fallback_query_encodes_query():
     results = store.query("friendly cats", top_k=1)
     assert len(results) == 1
     assert results[0].document_name == "pets.pdf"
+
+
+
+def test_vector_store_delete_document_removes_only_matching_chunks():
+    from backend.chunking import Chunk
+    embedder = EmbeddingModel()
+    embedder.initialize(sample_texts=["alpha content", "beta content"])
+    store = VectorStore(collection_name="delete_document_test", embedding_model=embedder, in_memory=True)
+    store.initialize()
+    store._use_chroma = False
+    store._client = None
+    store._collection = None
+    chunks = [
+        Chunk(text="alpha content", document_name="alpha.pdf", document_path="alpha.pdf", page_number=1, chunk_index=0),
+        Chunk(text="beta content", document_name="beta.pdf", document_path="beta.pdf", page_number=1, chunk_index=0),
+    ]
+    store.add_chunks(chunks, [embedder.encode_one(c.text) for c in chunks])
+    assert store.delete_document("alpha.pdf") == 1
+    assert store.count == 1
+    assert store.get_document_names() == ["beta.pdf"]
