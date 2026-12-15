@@ -24,7 +24,7 @@ class UploadInspection:
 
 
 _DANGEROUS_PDF_TOKENS = re.compile(
-    rb"/(?:JavaScript|JS|Launch|EmbeddedFile|RichMedia|SubmitForm|ImportData)\\b",
+    rb"/(?:JavaScript|JS|Launch|EmbeddedFile|RichMedia|SubmitForm|ImportData)",
     re.IGNORECASE,
 )
 
@@ -39,7 +39,7 @@ def inspect_pdf_upload(
     """Validate PDF bytes and scan them before extraction/indexing."""
     if not filename or Path(filename.replace("\\", "/")).suffix.lower() != ".pdf":
         raise ValueError("Only PDF files are accepted.")
-    safe_name = Path(filename.replace("\\\\", "/")).name
+    safe_name = Path(filename.replace(chr(92), "/")).name
     if safe_name in {"", ".", ".."} or safe_name.startswith("."):
         raise ValueError("The uploaded filename is not allowed.")
     if not data:
