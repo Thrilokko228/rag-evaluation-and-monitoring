@@ -21,7 +21,7 @@ from ui.monitoring import render as render_monitoring
 from ui.reports import render as render_reports
 from ui.retrieval_inspector import render as render_retrieval_inspector
 from ui.evaluation import render as render_evaluation
-from ui.experiments import render as render_experiments
+from ui.experiments import render as render_experiments\nfrom ui.security import render as render_security
 
 
 # ---------------------------------------------------------------------------
@@ -79,7 +79,7 @@ def main() -> None:
         "Hallucination Analysis": render_hallucination,
         "LLMOps & RAGOps Monitoring": render_monitoring,
         "Experiment History": render_experiments,
-        "Reports": render_reports,
+        "Reports": render_reports,\n        "Upload Security": render_security,
     }
 
     selection = st.sidebar.radio("Navigate", list(pages.keys()), key="nav_radio")
