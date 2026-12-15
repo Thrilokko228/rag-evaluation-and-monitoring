@@ -240,21 +240,21 @@ class VectorStore:
     # Document-level deletion (by document name)
     # ------------------------------------------------------------------
     def delete_document(self, document_name: str) -> int:
-        """Delete all chunks belonging to a document. Returns number deleted."""
-        deleted = 0
+        """Delete all chunks belonging to a document and return the count."""
         if self._use_chroma and self._collection is not None:
-            try:
-                self._collection.delete(where={"document_name": document_name})
-                # Chroma delete doesn't return count reliably; count remaining
-            except Exception:  # noqa: BLE001
-                pass
-            # Recompute count not trivial; return best effort
-            return deleted
-        # Fallback: filter
+            matches = self._collection.get(
+                where={"document_name": document_name},
+                include=["metadatas"],
+            )
+            ids = matches.get("ids", [])
+            if ids:
+                self._collection.delete(ids=ids)
+            return len(ids)
+
         keep = [
             i
-            for i, m in enumerate(self._fallback_metadatas)
-            if m.get("document_name") != document_name
+            for i, metadata in enumerate(self._fallback_metadatas)
+            if metadata.get("document_name") != document_name
         ]
         deleted = len(self._fallback_ids) - len(keep)
         self._fallback_ids = [self._fallback_ids[i] for i in keep]
