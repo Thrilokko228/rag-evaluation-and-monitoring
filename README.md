@@ -90,7 +90,7 @@ PDF uploads are untrusted input. The API and Streamlit knowledge-base uploader
 validate PDF signatures, enforce the configured byte and page limits, reject
 encrypted PDFs and embedded attachments, inspect for selected active-content
 indicators, and compute a SHA-256 digest before indexing. ClamAV scanning is
-used when `clamscan` is installed.
+used when `clamscan` is installed. The Streamlit application also includes an **Upload Security** page that displays the configured limits, antivirus availability, strict-mode guidance, and security limitations.
 
 Security configuration:
 
