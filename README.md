@@ -1,49 +1,87 @@
----
-title: RAG Evaluation Lab
-emoji: 📊
-sdk: static
-license: mit
----
-
-# RAG Evaluation Lab
+# RAG Evaluation and Monitoring
 
 **Evaluate. Monitor. Improve.**
 
-A responsive project website and private live-workspace interface for a local-first Retrieval-Augmented Generation evaluation and monitoring system.
+A local-first Retrieval-Augmented Generation (RAG) application for document-grounded question answering, retrieval inspection, evaluation, and LLMOps/RAGOps monitoring.
 
-- Public website: https://thrilokkotapati-rag-evaluation.static.hf.space/
-- GitHub source: https://github.com/Thrilokko228/rag-evaluation-and-monitoring
-- Embedding model: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+- **Project website:** https://thrilokkotapati-rag-evaluation.static.hf.space/
+- **Hugging Face Space:** https://huggingface.co/spaces/thrilokkotapati/rag-evaluation
+- **Embedding model:** https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
 
-## What this project demonstrates
+## Project overview
 
-- PDF ingestion with page-aware text extraction
-- Overlapping chunking and 384-dimensional embeddings
-- Persistent ChromaDB vector storage
-- Similarity retrieval and source-page references
-- Local Ollama generation with qwen2.5:3b
-- RAG evaluation and operational monitoring recorded in local SQLite
+This project demonstrates an end-to-end RAG lifecycle:
 
-## Architecture and deployment boundary
+1. Upload PDF documents and extract text while preserving page numbers.
+2. Split extracted text into overlapping chunks.
+3. Generate 384-dimensional embeddings with all-MiniLM-L6-v2.
+4. Persist vectors and document/page metadata in ChromaDB.
+5. Embed a user question and retrieve the most relevant chunks.
+6. Pass retrieved evidence to local Ollama qwen2.5:3b.
+7. Return an answer with source-document and page references.
+8. Evaluate question/reference datasets and record operational events in SQLite.
 
-This Space is a static frontend only. It does not host the private RAG engine, process uploaded PDFs, store user documents, or run Ollama.
+## Main capabilities
 
-| Component | Location |
+| Area | Capability |
 |---|---|
-| Public website | Hugging Face Static Space |
-| FastAPI backend | Windows PC, 127.0.0.1:8010 |
-| Private browser access | Tailscale Serve, HTTPS port 8443 |
-| LLM inference | Local Ollama, 127.0.0.1:11434 |
-| Embeddings, PDFs, ChromaDB, SQLite | Windows PC |
+| Knowledge base | PDF upload, extraction, chunking, indexing, document metadata |
+| RAG chat | Evidence-grounded answers with source-page references |
+| Retrieval | Top-k retrieval, ranked chunks, similarity and timing inspection |
+| Evaluation | CSV dataset validation and quality/latency proxy metrics |
+| Hallucination analysis | Claim support and faithfulness-oriented checks |
+| LLMOps | Model availability, requests, failures, latency and token-related telemetry |
+| RAGOps | Ingestion, chunking, embedding and vector-indexing events |
+| Experiments | Persist and compare evaluation runs |
 
-The browser must be signed in to the same Tailscale network as the Windows PC. The PC must be awake and the API running. The live panel checks the backend only when a visitor explicitly clicks Check connection.
+## Architecture
 
-## Security
+```text
+PDF
+ ↓
+Page-aware text extraction
+ ↓
+Chunking (size + overlap)
+ ↓
+all-MiniLM-L6-v2 embeddings
+ ↓
+Persistent ChromaDB
+ ↓
+Similarity retrieval (top-k)
+ ↓
+Local Ollama qwen2.5:3b
+ ↓
+Grounded answer + source pages
+ ↓
+Evaluation and SQLite monitoring
+```
 
-- Keep ports 8010 and 11434 private.
-- Do not enable Tailscale Funnel or public port forwarding.
-- Never commit API keys or credentials to this public repository.
-- The API key field is entered by the visitor and is not stored by this static site.
-- Demo quality scores are fixed illustrative values and are clearly labelled as demo data.
+## Deployment and privacy boundary
 
-For local setup, API details, and troubleshooting, see deployment/LIVE_BACKEND.md in the GitHub repository.
+The Hugging Face Space hosts the **public static website only**. The RAG engine is designed to run on the owner's Windows PC.
+
+| Component | Deployment |
+|---|---|
+| Public frontend | Hugging Face Static Space |
+| FastAPI | Windows PC, 127.0.0.1:8010 |
+| Private remote access | Tailscale Serve, HTTPS port 8443 |
+| Ollama | Windows PC, 127.0.0.1:11434 |
+| PDFs, ChromaDB, SQLite | Local Windows storage |
+
+For live access, the Windows PC must be awake, the API must be running, and the browser device must be signed in to the same Tailscale network. The static website may remain available when the private backend is offline; in that case, live operations are unavailable.
+
+**Security:** keep ports 8010 and 11434 private. Do not enable Tailscale Funnel or public port forwarding. Never commit API keys, tokens, or credentials to the repository. The public website's sample evaluation values are explicitly illustrative and are not live model results.
+
+See [deployment/LIVE_BACKEND.md](deployment/LIVE_BACKEND.md) for Windows setup and troubleshooting details.
+
+## Repository structure
+
+- `deployment/static/` — public static website assets and frontend API configuration
+- `deployment/LIVE_BACKEND.md` — private backend deployment and troubleshooting notes
+- `scripts/` — Windows bootstrap and operational scripts
+- `api.py` — FastAPI application entry point
+- `tests/` — automated tests
+
+## Local-first design
+
+The project uses local inference and local persistence by default. No paid hosted LLM API is required for the described local workflow. The public website does not receive or retain the user's PDFs.
