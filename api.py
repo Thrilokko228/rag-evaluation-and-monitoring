@@ -212,7 +212,31 @@ async def upload_document(file: UploadFile = File(...)):
 
 @app.get("/api/documents", dependencies=[Depends(authorize)])
 def list_documents():
-    return {"documents": _load_documents()}
+    return {"documents": [row for row in _load_documents() if row.get("status") != "deleted"]}
+
+
+@app.delete("/api/documents/{filename}", dependencies=[Depends(authorize)])
+def delete_document(filename: str):
+    """Remove one indexed PDF and all of its retrieved chunks."""
+    if not filename or Path(filename).name != filename or not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Provide the exact indexed PDF filename.")
+    with _lock:
+        rows = _load_documents()
+        record = next((row for row in rows if row.get("filename") == filename and row.get("status") != "deleted"), None)
+        if record is None:
+            raise HTTPException(status_code=404, detail="Indexed document not found.")
+        _, store, _, monitoring, _ = _components()
+        try:
+            deleted_chunks = store.delete_document(filename)
+        except Exception as exc:
+            monitoring.record(component="ingestion", operation="delete_pdf", status="failure",
+                              error_message=str(exc), metadata={"filename": filename})
+            raise HTTPException(status_code=500, detail="Could not remove document chunks.") from exc
+        rows = [row for row in rows if row.get("filename") != filename]
+        _save_documents(rows)
+        monitoring.record(component="ingestion", operation="delete_pdf", status="success",
+                          metadata={"filename": filename, "deleted_chunks": deleted_chunks})
+        return {"status": "deleted", "filename": filename, "deleted_chunks": deleted_chunks}
 
 
 @app.post("/api/chat", dependencies=[Depends(authorize)])
