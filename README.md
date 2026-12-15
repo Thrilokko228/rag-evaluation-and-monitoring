@@ -1,8 +1,10 @@
-# RAG Evaluation and Monitoring
+# RAG / LAB
+
+> RAG Evaluation & Monitoring — Evaluate. Monitor. Improve.
 
 **Evaluate. Monitor. Improve.**
 
-A local-first Retrieval-Augmented Generation (RAG) application for document-grounded question answering, retrieval inspection, evaluation, and LLMOps/RAGOps monitoring.
+**RAG / LAB** is a local-first Retrieval-Augmented Generation (RAG) application for document-grounded question answering, retrieval inspection, evaluation, and LLMOps/RAGOps monitoring.
 
 - **Project website:** https://thrilokkotapati-rag-evaluation.static.hf.space/
 - **Hugging Face Space:** https://huggingface.co/spaces/thrilokkotapati/rag-evaluation
