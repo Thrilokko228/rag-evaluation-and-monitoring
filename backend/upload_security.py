@@ -37,7 +37,7 @@ def inspect_pdf_upload(
     max_pages: int,
 ) -> UploadInspection:
     """Validate PDF bytes and scan them before extraction/indexing."""
-    if not filename or Path(filename.replace("\\\\", "/")).suffix.lower() != ".pdf":
+    if not filename or Path(filename.replace("\\", "/")).suffix.lower() != ".pdf":
         raise ValueError("Only PDF files are accepted.")
     safe_name = Path(filename.replace("\\\\", "/")).name
     if safe_name in {"", ".", ".."} or safe_name.startswith("."):
