@@ -122,20 +122,27 @@ def root():
 
 @app.get("/health")
 def health():
+    # Keep liveness lightweight; model loading belongs in normal requests.
+    return {"status": "ok", "api": "online", "version": APP_VERSION}
+
+
+@app.get("/ready", dependencies=[Depends(authorize)])
+def readiness():
     try:
-        embedding, store, llm, monitoring, _ = _components()
+        embedding, store, llm, _, _ = _components()
         ollama_ok, ollama_error = llm.is_available()
         return {
-            "status": "ok",
+            "status": "ready" if ollama_ok else "degraded",
             "api": "online",
-            "ollama": {"status": "online" if ollama_ok else "offline", "model": llm.default_model,
+            "ollama": {"status": "online" if ollama_ok else "offline",
+                       "model": llm.default_model,
                        "error": None if ollama_ok else str(ollama_error)},
             "vector_store": {"provider": store.provider, "chunks": store.count},
             "embeddings": embedding.provider,
             "monitoring": "sqlite",
         }
     except Exception as exc:
-        return JSONResponse(status_code=503, content={"status": "degraded", "error": str(exc)})
+        return JSONResponse(status_code=503, content={"status": "degraded", "api": "online", "error": str(exc)})
 
 
 @app.post("/api/documents", dependencies=[Depends(authorize)])
