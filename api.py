@@ -29,10 +29,12 @@ from backend.pdf_processor import extract_pdf
 from backend.rag_pipeline import RAGPipeline
 from backend.retrieval import Retriever
 from backend.vector_store import VectorStore
+from backend.upload_security import inspect_pdf_upload
 from config import DATA_DIR, DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE, DEFAULT_TOP_K
 
 APP_VERSION = "1.0.0"
 MAX_UPLOAD_BYTES = int(os.getenv("RAG_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
+MAX_PDF_PAGES = int(os.getenv("RAG_MAX_PDF_PAGES", "500"))
 API_KEY = os.getenv("RAG_API_KEY", "").strip()
 ALLOWED_ORIGINS = [
     item.strip()
@@ -147,22 +149,29 @@ def readiness():
 
 @app.post("/api/documents", dependencies=[Depends(authorize)])
 async def upload_document(file: UploadFile = File(...)):
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Upload a PDF file.")
-    raw = await file.read()
-    if not raw:
-        raise HTTPException(status_code=400, detail="The uploaded PDF is empty.")
-    if len(raw) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail=f"PDF exceeds {MAX_UPLOAD_BYTES // (1024*1024)} MB.")
+    # Read at most limit + 1 bytes so an oversized upload is rejected
+    # without buffering an arbitrarily large request body in memory.
+    raw = await file.read(MAX_UPLOAD_BYTES + 1)
+    try:
+        inspection = inspect_pdf_upload(
+            raw, file.filename or "", max_bytes=MAX_UPLOAD_BYTES,
+            max_pages=MAX_PDF_PAGES,
+        )
+    except ValueError as exc:
+        status = 413 if "exceeds" in str(exc).lower() else 400
+        raise HTTPException(status_code=status, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
-    digest = hashlib.sha256(raw).hexdigest()
+    safe_filename = inspection.filename
+    digest = inspection.sha256
     with _lock:
         rows = _load_documents()
         if any(row.get("sha256") == digest for row in rows):
             return {"status": "duplicate", "message": "This exact PDF is already indexed.",
                     "document": next(row for row in rows if row.get("sha256") == digest)}
 
-        suffix = Path(file.filename).suffix.lower()
+        suffix = ".pdf"
         fd, temp_name = tempfile.mkstemp(prefix="rag-upload-", suffix=suffix, dir=str(DATA_DIR))
         os.close(fd)
         temp_path = Path(temp_name)
@@ -174,8 +183,8 @@ async def upload_document(file: UploadFile = File(...)):
                 raise HTTPException(status_code=422, detail=document.error or "PDF extraction failed.")
             pages = [
                 type(page)(page_number=page.page_number, text=page.text,
-                           document_name=Path(file.filename).name,
-                           document_path=str(DATA_DIR / "documents" / Path(file.filename).name))
+                           document_name=safe_filename,
+                           document_path=str(DATA_DIR / "documents" / safe_filename))
                 for page in document.pages
             ]
             chunks = chunk_pages(pages, DEFAULT_CHUNK_SIZE, DEFAULT_CHUNK_OVERLAP)
@@ -186,9 +195,9 @@ async def upload_document(file: UploadFile = File(...)):
             count = store.add_chunks(chunks, vectors)
             elapsed = (time.perf_counter() - started) * 1000
             record = {
-                "filename": Path(file.filename).name, "sha256": digest,
+                "filename": safe_filename, "sha256": digest,
                 "pages": document.num_pages, "characters": document.total_chars,
-                "chunks": count, "indexed_at": time.time(), "status": "indexed",
+                "chunks": count, "indexed_at": time.time(), "status": "indexed",\n                "antivirus": inspection.antivirus, "security_validation": "passed",
             }
             rows.append(record)
             _save_documents(rows)
