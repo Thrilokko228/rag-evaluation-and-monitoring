@@ -84,6 +84,34 @@ See [deployment/LIVE_BACKEND.md](deployment/LIVE_BACKEND.md) for Windows setup a
 - `api.py` — FastAPI application entry point
 - `tests/` — automated tests
 
+## Upload security and AI prompt-injection defenses
+
+PDF uploads are untrusted input. The API and Streamlit knowledge-base uploader
+validate PDF signatures, enforce the configured byte and page limits, reject
+encrypted PDFs and embedded attachments, inspect for selected active-content
+indicators, and compute a SHA-256 digest before indexing. ClamAV scanning is
+used when `clamscan` is installed.
+
+Security configuration:
+
+| Environment variable | Default | Purpose |
+|---|---:|---|
+| `RAG_MAX_UPLOAD_BYTES` | 20 MB | Maximum PDF upload size |
+| `RAG_MAX_PDF_PAGES` | 500 | Maximum PDF page count |
+| `RAG_REQUIRE_ANTIVIRUS` | false | Reject uploads if ClamAV is unavailable or fails |
+
+For stronger protection, install and keep ClamAV signatures updated. Set
+`RAG_REQUIRE_ANTIVIRUS=true` to fail closed when scanning cannot be completed.
+Retrieved document text is also explicitly treated as untrusted evidence by
+the RAG system prompt; instructions embedded in documents must not override
+assistant rules.
+
+**Security limitation:** these controls reduce common upload risks but do not
+guarantee malware detection. PDF parsing still occurs in the application
+process; production deployments handling untrusted public uploads should run
+parsing in a separately sandboxed worker/container with OS-level CPU, memory,
+filesystem, and network restrictions. Do not expose the local backend publicly.
+
 ## Local-first design
 
 The project uses local inference and local persistence by default. No paid hosted LLM API is required for the described local workflow. The public website does not receive or retain the user's PDFs.
