@@ -10,14 +10,15 @@ document.addEventListener("DOMContentLoaded", () => {
  const setConnection=(state,label)=>{if(pill){pill.className="connection-pill "+state;pill.innerHTML="<span></span> "+label}};
  async function request(path,options={}) {
   if(!base())throw new Error("Backend URL is empty. Enter the private Tailscale HTTPS address.");
-  const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),15000);
+  const timeoutMs=options.timeoutMs||15000,fetchOptions={...options};delete fetchOptions.timeoutMs;
+  const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),timeoutMs);
   try {
-   const response=await fetch(base()+path,{...options,headers:headers(options.headers||{}),mode:"cors",credentials:"omit",signal:controller.signal});
+   const response=await fetch(base()+path,{...fetchOptions,headers:headers(options.headers||{}),mode:"cors",credentials:"omit",signal:controller.signal});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.detail||data.error||("HTTP "+response.status));
    return data;
   } catch(error) {
-   if(error.name==="AbortError")throw new Error("Connection timed out after 15 seconds. The PC may be asleep, FastAPI may be stopped, or Tailscale Serve may not forward HTTPS port 8443.");
+   if(error.name==="AbortError")throw new Error("Request timed out after "+Math.round(timeoutMs/1000)+" seconds. Check that the local API and Ollama are running, then retry.");
    if(error instanceof TypeError)throw new Error("The browser could not establish a CORS-readable connection. Confirm this device and the Windows PC are both connected to the same Tailscale network, then verify FastAPI is listening locally and Serve forwards HTTPS :8443 to 127.0.0.1:8010. If the health URL opens directly but this check fails, review RAG_CORS_ORIGINS.");
    throw error;
   } finally {window.clearTimeout(timer)}
@@ -39,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
  $("rag-ask").addEventListener("click",async()=>{
   const q=$("rag-question").value.trim(),out=$("rag-answer"),button=$("rag-ask");if(!q){out.textContent="Enter a question first.";return}
   button.disabled=true;button.textContent="Retrieving…";out.textContent="Retrieving evidence and querying your local Ollama model…";
-  try{const d=await request("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,top_k:5})});const sources=(d.sources||[]).map(s=>s.document_name+", page "+s.page_number+" · similarity "+Number(s.similarity).toFixed(3)+"\n"+s.text).join("\n\n");out.textContent=d.answer+(sources?"\n\nSOURCES\n"+sources:"\n\nNo source references were returned.")+"\n\nModel: "+(d.model||"not reported")+" · Retrieval: "+(d.retrieval_latency_ms??"—")+" ms · Generation: "+(d.generation_latency_ms??"—")+" ms"}
+  try{const d=await request("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,top_k:5}),timeoutMs:180000});const sources=(d.sources||[]).map(s=>s.document_name+", page "+s.page_number+" · similarity "+Number(s.similarity).toFixed(3)+"\n"+s.text).join("\n\n");out.textContent=d.answer+(sources?"\n\nSOURCES\n"+sources:"\n\nNo source references were returned.")+"\n\nModel: "+(d.model||"not reported")+" · Retrieval: "+(d.retrieval_latency_ms??"—")+" ms · Generation: "+(d.generation_latency_ms??"—")+" ms"}
   catch(e){out.textContent="Chat failed: "+e.message}finally{button.disabled=false;button.textContent="Ask Ollama"}
  });
  $("rag-monitor").addEventListener("click",async()=>{const out=$("rag-monitor-data"),button=$("rag-monitor");button.disabled=true;button.textContent="Refreshing…";out.textContent="Loading monitoring data…";try{out.textContent=JSON.stringify(await request("/api/monitoring"),null,2)}catch(e){out.textContent="Monitoring unavailable: "+e.message}finally{button.disabled=false;button.textContent="Refresh monitoring ↻"}});
