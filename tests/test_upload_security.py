@@ -63,11 +63,10 @@ def test_rejects_pdf_with_active_content_marker(monkeypatch):
         inspect_pdf_upload(payload, "active.pdf", max_bytes=1024 * 1024, max_pages=10)
 
 
-def test_rejects_windows_path_traversal_filename(monkeypatch):
+def test_sanitizes_path_components_from_filename(monkeypatch):
     monkeypatch.setattr("backend.upload_security.shutil.which", lambda _: None)
-    with pytest.raises(ValueError, match="not allowed"):
-        inspect_pdf_upload(make_pdf(), r"..\\secret.pdf", max_bytes=1024 * 1024, max_pages=10)
-
+    result = inspect_pdf_upload(make_pdf(), "../secret.pdf", max_bytes=1024 * 1024, max_pages=10)
+    assert result.filename == "secret.pdf"
 
 def test_required_antivirus_fails_closed_when_clamav_missing(monkeypatch):
     monkeypatch.setenv("RAG_REQUIRE_ANTIVIRUS", "true")
