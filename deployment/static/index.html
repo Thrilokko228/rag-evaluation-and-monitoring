@@ -1,191 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAG Evaluation and Monitoring — RAGOps Lab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<!-- Navbar -->
-<nav class="navbar">
-  <div class="nav-brand">📚 RAG Evaluation</div>
-  <div class="nav-links">
-    <a href="#overview">Overview</a>
-    <a href="#architecture">Architecture</a>
-    <a href="#features">Features</a>
-    <a href="#demo">Demo</a>
-    <a href="#monitoring">Monitoring</a>
-    <a href="#github">GitHub</a>
-    <a href="#model">Model</a>
-  </div>
-  <a href="https://github.com/Thrilokko228/rag-evaluation-and-monitoring" class="nav-btn" target="_blank" rel="noopener">View Source</a>
-</nav>
-
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-inner">
-    <h1>RAG Evaluation</h1>
-    <p class="hero-sub">Evaluate. Monitor. Improve.</p>
-    <p class="hero-note"><strong>Public learning dashboard · private live workspace.</strong> The website is public, but live PDF processing and Ollama inference run only on your Windows PC through your private Tailscale network. Your PC must be awake, the API running, and this browser signed in to the same tailnet. Sample metrics below are demo data, never live results.</p>
-  </div>
-</section>
-
-<!-- Overview -->
-<section id="overview" class="section">
-  <h2>Overview</h2>
-  <p>A complete document-grounded AI question-answering system for RAG evaluation, monitoring, and LLMOps/RAGOps.</p>
-  <div class="grid grid-3">
-    <div class="card">
-      <div class="card-title">📄 PDF Chatbot</div>
-      <p>Upload PDFs, chat with your documents, and get grounded answers with page-level citations.</p>
-    </div>
-    <div class="card">
-      <div class="card-title">🔎 Retrieval Inspector</div>
-      <p>Inspect retrieved chunks, similarity scores, ranking, and retrieval timing.</p>
-    </div>
-    <div class="card">
-      <div class="card-title">📊 RAG Evaluation</div>
-      <p>Context Precision, Context Recall, Answer Relevance, Faithfulness, and latency metrics.</p>
-    </div>
-  </div>
-</section>
-
-<!-- Architecture -->
-<section id="architecture" class="section bg-surface">
-  <h2>Architecture</h2>
-  <p class="section-note">End-to-end local-first RAG lifecycle. Each stage records provenance and timing so retrieval quality and operational health can be inspected.</p>
-  <div class="arch-flow" role="img" aria-label="RAG pipeline architecture diagram">
-    <div class="step">PDF Upload</div>
-    <div class="arrow">▾</div>
-    <div class="step">Text Extraction<br>(page tracking)</div>
-    <div class="arrow">▾</div>
-    <div class="step">Chunking<br>(size + overlap)</div>
-    <div class="arrow">▾</div>
-    <div class="step">Embeddings<br>(all-MiniLM-L6-v2)</div>
-    <div class="arrow">▾</div>
-    <div class="step">ChromaDB<br>(persistent)</div>
-    <div class="arrow">▾</div>
-    <div class="step">Retrieval</div>
-    <div class="arrow">▾</div>
-    <div class="step">Ollama LLM<br>(qwen2.5:3b)</div>
-    <div class="arrow">▾</div>
-    <div class="step">Evaluation +<br>Monitoring</div>
-  </div>
-</section>
-
-<div class="grid grid-3" style="margin-top:22px">
-    <div class="card"><div class="card-title">1 · Ingestion and indexing</div><p>PDF upload → page-aware text extraction → overlapping chunks → 384-dimensional embeddings → persistent ChromaDB vectors with document and page metadata.</p></div>
-    <div class="card"><div class="card-title">2 · Grounded question answering</div><p>User question → query embedding → top-k similarity retrieval → evidence passed to Ollama qwen2.5:3b → answer with source document and page references.</p></div>
-    <div class="card"><div class="card-title">3 · Evaluation and operations</div><p>CSV question/reference dataset → clearly labelled proxy quality metrics → latency, errors, ingestion events and model availability stored in local SQLite monitoring.</p></div>
-  </div>
-  <div class="callout"><strong>Deployment boundary:</strong> Hugging Face hosts this static interface only. FastAPI runs on the Windows PC at 127.0.0.1:8010; Tailscale Serve exposes it privately on HTTPS port 8443. Ollama stays on localhost:11434. PDFs, ChromaDB and SQLite data stay on the PC. No public API, port forwarding or Tailscale Funnel is used.</div>
-  <!-- Features -->
-<section id="features" class="section">
-  <h2>Features</h2>
-  <div class="grid grid-4">
-    <div class="card feature">
-      <span class="badge">A</span>
-      <div class="card-title">Overview Dashboard</div>
-      <p>Pipeline health, latency, failed requests, Ollama status, charts.</p>
-    </div>
-    <div class="card feature">
-      <span class="badge">B</span>
-      <div class="card-title">PDF Knowledge Base</div>
-      <p>Upload, index, delete, re-index, duplicate detection, metadata.</p>
-    </div>
-    <div class="card feature">
-      <span class="badge">C</span>
-      <div class="card-title">PDF Chatbot</div>
-      <p>Grounded Q&A with citations, conversation history, follow-ups.</p>
-    </div>
-    <div class="card feature">
-      <span class="badge">D</span>
-      <div class="card-title">Retrieval Inspector</div>
-      <p>Adjust top-k, inspect chunks, similarity, ranking, timing.</p>
-    </div>
-    <div class="card feature">
-      <span class="badge">E</span>
-      <div class="card-title">RAG Evaluation</div>
-      <p>CSV upload/validation, proxy metrics, download results.</p>
-    </div>
-    <div class="card feature">
-      <span class="badge">F</span>
-      <div class="card-title">Hallucination Analysis</div>
-      <p>Claim-support check, faithfulness score, unsupported claims.</p>
-    </div>
-    <div class="card feature">
-      <span class="badge">G</span>
-      <div class="card-title">LLMOps Monitoring</div>
-      <p>Model performance, errors, latency, token usage (SQLite).</p>
-    </div>
-    <div class="card feature">
-      <span class="badge">H</span>
-      <div class="card-title">RAGOps Monitoring</div>
-      <p>Ingestion, chunking, embedding, indexing pipeline health.</p>
-    </div>
-  </div>
-</section>
-
-<!-- Demo -->
-<section id="demo" class="section bg-surface">
-  <h2>Sample Evaluation Dashboard (Demo)</h2>
-  <p class="section-note">Sample data only — not live model output.</p>
-  <div class="grid grid-4">
-    <div class="metric-card"><div class="m-label">Context Precision</div><div class="m-value">0.82</div></div>
-    <div class="metric-card"><div class="m-label">Context Recall</div><div class="m-value">0.76</div></div>
-    <div class="metric-card"><div class="m-label">Answer Relevance</div><div class="m-value">0.89</div></div>
-    <div class="metric-card"><div class="m-label">Faithfulness</div><div class="m-value">0.81</div></div>
-  </div>
-  <div class="chart-placeholder" style="margin-top:16px;">
-    <div class="chart-title">Sample retrieval latency by query (ms)</div>
-    <canvas id="latencyChart" width="700" height="240"></canvas>
-  </div>
-  <div class="callout">
-    <strong>Sample chatbot interaction:</strong><br>
-    Q: "What is the capital of France?"<br>
-    A: "Paris is the capital of France." <span class="cite">[geo.pdf, p.1]</span><br>
-    <em>Evidence: The capital of France is Paris.</em>
-  </div>
-</section>
-
-<!-- Monitoring -->
-<section id="monitoring" class="section">
-  <h2>LLMOps &amp; RAGOps Monitoring</h2>
-  <p class="section-note">Persisted locally in SQLite. Tracks requests, failures, latency, ingestion, and pipeline events.</p>
-  <div class="grid grid-3">
-    <div class="card"><div class="card-title">LLMOps</div><p>Model name, request count, success/failed, latency, tokens, errors.</p></div>
-    <div class="card"><div class="card-title">RAGOps</div><p>PDF ingestion, chunking, embedding, vector indexing status and history.</p></div>
-    <div class="card"><div class="card-title">Experiments</div><p>Save and compare evaluation runs with full parameter context.</p></div>
-  </div>
-</section>
-
-<!-- Links -->
-<section id="github" class="section bg-surface">
-  <h2>Repositories</h2>
-  <div class="grid grid-2">
-    <div class="card link-card">
-      <div class="card-title">📘 GitHub Source</div>
-      <p>Complete source code, tests, CI, and deployment configuration.</p>
-      <a href="https://github.com/Thrilokko228/rag-evaluation-and-monitoring" class="btn" target="_blank" rel="noopener">Open GitHub Repo</a>
-    </div>
-    <div class="card link-card">
-      <div class="card-title">🤗 Embedding Model</div>
-      <p>all-MiniLM-L6-v2 model card and usage instructions.</p>
-      <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" class="btn" target="_blank" rel="noopener">Open Model Repo</a>
-    </div>
-  </div>
-  <p class="section-note" style="margin-top:12px;"><strong>Note:</strong> The GitHub link points to the project source repository.</p>
-</section>
-
-<footer>
-  RAG Evaluation • Local-first RAG evaluation &amp; monitoring • Demo frontend
-</footer>
-
-<script src="config.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d1b"><meta name="description" content="A local-first RAG evaluation and monitoring system. Inspect retrieval, evaluate grounded answers, and monitor LLMOps and RAGOps."><title>RAG Evaluation Lab — Evaluate. Monitor. Improve.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar"><a class="brand" href="#top"><span class="brand-mark">R</span><span>RAG<span class="brand-light"> / </span>LAB</span></a><nav class="nav"><a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#workspace">Live workspace</a><a href="#evaluation">Evaluation</a><a href="#monitoring">Monitoring</a></nav><a class="top-link" href="https://github.com/Thrilokko228/rag-evaluation-and-monitoring" target="_blank" rel="noopener">View source <span>↗</span></a></header>
+<main id="top">
+<section class="hero shell"><div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> LOCAL-FIRST · OPEN SOURCE PROJECT</div><h1>Make your RAG<br><span class="gradient-text">measurable.</span></h1><p class="hero-lede">A practical lab for evaluating retrieval quality, inspecting grounded answers, and monitoring the full RAG lifecycle.</p><div class="hero-actions"><a class="button button-primary" href="#workspace">Open live workspace <span>↓</span></a><a class="button button-quiet" href="#architecture">Explore architecture</a></div><div class="hero-foot"><span class="status-dot"></span> Public project dashboard <span class="foot-sep">/</span> Private live inference</div></div>
+<div class="hero-visual" aria-label="Illustration of a retrieval augmented generation pipeline"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core"><div class="core-inner">RAG</div><span class="core-caption">EVALUATION ENGINE</span></div><div class="orbit-node node-doc"><span>▤</span><small>DOCUMENTS</small></div><div class="orbit-node node-vectors"><span>⌘</span><small>VECTORS</small></div><div class="orbit-node node-model"><span>✳</span><small>LOCAL LLM</small></div><div class="orbit-node node-score"><span>↗</span><small>QUALITY</small></div><div class="visual-tag">PIPELINE STATUS <b>OBSERVABLE</b></div></div></section>
+<section class="notice shell"><div class="notice-icon">i</div><div><strong>Deployment boundary</strong><p>This Hugging Face Space serves the public website only. PDFs, ChromaDB, SQLite, embeddings and Ollama inference stay on your Windows PC. Live controls work only while your PC and private Tailscale connection are available. Demo values are labelled and are never presented as live results.</p></div></section>
+<section id="overview" class="section shell"><div class="section-heading"><div><div class="eyebrow">01 / PROJECT OVERVIEW</div><h2>From document to <span class="gradient-text">measured answer.</span></h2></div><p>Build trust in a RAG application by making every stage inspectable: what was indexed, what was retrieved, what the model answered, and how well it performed.</p></div><div class="feature-grid">
+<article class="feature-card"><div class="feature-icon">▤</div><div class="card-kicker">KNOWLEDGE INGESTION</div><h3>PDF knowledge base</h3><p>Extract page-aware text, create overlapping chunks, embed content, and persist vectors with document metadata.</p><span class="card-index">01</span></article>
+<article class="feature-card"><div class="feature-icon">⌕</div><div class="card-kicker">RETRIEVAL VISIBILITY</div><h3>Retrieval inspector</h3><p>Inspect ranked evidence, similarity scores, source pages, top-k results, and retrieval timing.</p><span class="card-index">02</span></article>
+<article class="feature-card"><div class="feature-icon">✳</div><div class="card-kicker">QUALITY EVALUATION</div><h3>RAG evaluation</h3><p>Evaluate context precision, context recall, answer relevance, faithfulness, and latency.</p><span class="card-index">03</span></article>
+<article class="feature-card"><div class="feature-icon">⌁</div><div class="card-kicker">OPERATIONS</div><h3>LLMOps &amp; RAGOps</h3><p>Track requests, failures, model availability, ingestion events, pipeline health, and experiment history.</p><span class="card-index">04</span></article></div></section>
+<section id="architecture" class="section section-dark"><div class="shell"><div class="section-heading"><div><div class="eyebrow">02 / SYSTEM DESIGN</div><h2>A transparent <span class="gradient-text">RAG pipeline.</span></h2></div><p>Each stage carries evidence and metadata forward, so quality issues can be traced instead of guessed.</p></div>
+<div class="pipeline" aria-label="PDF upload to monitoring pipeline"><div class="pipeline-step"><span class="step-no">01</span><span class="step-icon">▤</span><b>PDF upload</b><small>Source documents</small></div><div class="pipeline-arrow">→</div><div class="pipeline-step"><span class="step-no">02</span><span class="step-icon">≋</span><b>Extract &amp; chunk</b><small>Page-aware text</small></div><div class="pipeline-arrow">→</div><div class="pipeline-step"><span class="step-no">03</span><span class="step-icon">⌘</span><b>Embeddings</b><small>384 dimensions</small></div><div class="pipeline-arrow">→</div><div class="pipeline-step"><span class="step-no">04</span><span class="step-icon">▦</span><b>ChromaDB</b><small>Persistent vectors</small></div><div class="pipeline-arrow">→</div><div class="pipeline-step"><span class="step-no">05</span><span class="step-icon">⌕</span><b>Retrieve</b><small>Top-k evidence</small></div><div class="pipeline-arrow">→</div><div class="pipeline-step"><span class="step-no">06</span><span class="step-icon">✳</span><b>Ollama</b><small>qwen2.5:3b</small></div><div class="pipeline-arrow">→</div><div class="pipeline-step pipeline-final"><span class="step-no">07</span><span class="step-icon">◫</span><b>Evaluate</b><small>Monitor &amp; improve</small></div></div>
+<div class="architecture-notes"><article><span>01 — INGESTION</span><h3>Preserve provenance</h3><p>PDF text is extracted with page tracking, split into overlapping chunks, and embedded using <code>all-MiniLM-L6-v2</code>. ChromaDB stores vectors alongside document and page metadata.</p></article><article><span>02 — GENERATION</span><h3>Ground every response</h3><p>The question is embedded and matched against the vector store. Retrieved evidence is passed to local <code>qwen2.5:3b</code>, with source-document and page references returned to the user.</p></article><article><span>03 — OBSERVABILITY</span><h3>Measure the lifecycle</h3><p>Evaluation datasets and operational events are recorded locally. SQLite stores request outcomes, latency, ingestion activity, and experiment results.</p></article></div>
+<div class="infra-strip"><div><span class="infra-label">PUBLIC FRONTEND</span><b>Hugging Face · Static</b></div><div><span class="infra-label">PRIVATE API</span><b>FastAPI · 127.0.0.1:8010</b></div><div><span class="infra-label">PRIVATE ACCESS</span><b>Tailscale HTTPS · :8443</b></div><div><span class="infra-label">LOCAL INFERENCE</span><b>Ollama · :11434</b></div></div></div></section>
+<section id="workspace" class="section shell"><div class="section-heading"><div><div class="eyebrow">03 / PRIVATE WORKSPACE</div><h2>Connect to your <span class="gradient-text">local engine.</span></h2></div><p>The browser talks to your own FastAPI service over Tailscale. No documents are uploaded to this public website.</p></div>
+<div class="workspace-card"><div class="workspace-top"><div><div class="live-label"><span class="pulse"></span> PRIVATE BACKEND</div><h3>Live RAG workspace</h3><p>Connect, index a PDF, ask questions, and inspect operational data.</p></div><div id="connection-pill" class="connection-pill"><span></span> NOT CHECKED</div></div>
+<div class="connection-form"><label class="field"><span>BACKEND URL</span><input id="rag-api-url" type="url" autocomplete="url" placeholder="https://your-tailnet-host:8443"></label><label class="field"><span>OPTIONAL API KEY</span><input id="rag-api-key" type="password" autocomplete="off" placeholder="Only if authentication is enabled"></label><button id="rag-check" class="button button-primary" type="button">Check connection ↗</button></div>
+<p id="rag-status" class="status-message" role="status" aria-live="polite">Not connected. Check the private backend when your Windows PC is online.</p>
+<div id="rag-connection-help" class="connection-help" hidden><b>Connection troubleshooting</b><ol><li>Wake the Windows PC and connect this device to the same Tailscale network.</li><li>Make sure the FastAPI service is running on <code>127.0.0.1:8010</code>.</li><li>Make sure Tailscale Serve forwards HTTPS port <code>8443</code> to local port <code>8010</code>.</li><li>Check API CORS settings if the endpoint is reachable but the browser blocks it.</li></ol><strong>Keep the backend private. Do not enable Funnel or public port forwarding.</strong></div>
+<div class="workspace-grid"><article class="tool-panel"><div class="tool-number">01 / INGEST</div><h4>Upload a PDF</h4><p>Index a document in your local vector store.</p><label class="file-picker"><span>Choose PDF file</span><input id="rag-pdf" type="file" accept="application/pdf,.pdf"></label><button id="rag-upload" class="button button-secondary" type="button">Upload and index</button><div id="rag-documents" class="tool-output">No document list loaded.</div></article><article class="tool-panel"><div class="tool-number">02 / ASK</div><h4>Ask your documents</h4><p>Retrieve relevant chunks and query the local Ollama model.</p><textarea id="rag-question" rows="3" placeholder="Ask a question about your indexed PDFs..."></textarea><button id="rag-ask" class="button button-secondary" type="button">Ask Ollama</button><div id="rag-answer" class="tool-output" aria-live="polite">Your grounded answer and source pages will appear here.</div></article></div>
+<div class="workspace-bottom"><span>LOCAL DATA</span><b>PDFs · ChromaDB · SQLite · Ollama</b><span class="muted">Remain on your Windows PC</span></div></div></section>
+<section id="evaluation" class="section section-dark"><div class="shell"><div class="section-heading"><div><div class="eyebrow">04 / QUALITY ENGINEERING</div><h2>Evaluate more than <span class="gradient-text">the final answer.</span></h2></div><p>Run a question/reference CSV against the live pipeline. Results from this local API are distinct from the illustrative sample below.</p></div>
+<div class="evaluation-layout"><div class="eval-copy"><div class="eval-icon">◎</div><h3>Live dataset evaluation</h3><p>Upload a CSV with <code>question</code> and <code>reference</code> columns. Optional columns: <code>reference_contexts</code> and <code>ground_truth</code>.</p><label class="file-picker file-picker-dark"><span>Choose evaluation CSV</span><input id="rag-eval-csv" type="file" accept=".csv,text/csv"></label><button id="rag-evaluate" class="button button-primary" type="button">Run evaluation ↗</button></div><div class="eval-result"><div class="result-head"><span>LIVE EVALUATION OUTPUT</span><span class="result-indicator">API RESULT</span></div><pre id="rag-eval-result">No evaluation run yet. Connect to your private backend and select a CSV dataset.</pre></div></div>
+<div class="demo-block"><div class="demo-heading"><div><div class="eyebrow">ILLUSTRATIVE ONLY</div><h3>Example quality snapshot</h3></div><span class="demo-tag">DEMO DATA · NOT LIVE</span></div><div class="metric-grid"><div class="metric"><span>CONTEXT PRECISION</span><b>0.82</b><small>Relevant retrieved context</small></div><div class="metric"><span>CONTEXT RECALL</span><b>0.76</b><small>Reference context coverage</small></div><div class="metric"><span>ANSWER RELEVANCE</span><b>0.89</b><small>Answer matches the question</small></div><div class="metric"><span>FAITHFULNESS</span><b>0.81</b><small>Answer supported by evidence</small></div></div><div class="demo-note">These fixed example values demonstrate the dashboard layout. They are not calculated from your documents, model, or evaluation dataset.</div></div></div></section>
+<section id="monitoring" class="section shell"><div class="section-heading"><div><div class="eyebrow">05 / OPERATIONS</div><h2>Observe the <span class="gradient-text">whole system.</span></h2></div><p>Refresh monitoring to retrieve operational records from your private backend. No fabricated live telemetry is shown.</p></div>
+<div class="monitor-card"><div class="monitor-head"><div><span class="live-label">LOCAL SQLITE TELEMETRY</span><h3>LLMOps &amp; RAGOps monitoring</h3></div><button id="rag-monitor" class="button button-secondary" type="button">Refresh monitoring ↻</button></div><pre id="rag-monitor-data" class="monitor-output">No live monitoring data loaded. Connect to the backend and refresh.</pre></div>
+<div class="monitor-grid"><article><span class="monitor-symbol">↗</span><h3>LLMOps</h3><p>Model identity, request volume, success and failure counts, latency, token usage, and error records.</p></article><article><span class="monitor-symbol">▦</span><h3>RAGOps</h3><p>PDF ingestion, text extraction, chunking, embedding, vector indexing, and pipeline event history.</p></article><article><span class="monitor-symbol">◷</span><h3>Experiments</h3><p>Evaluation runs, quality metrics, configuration context, and comparisons across experiments.</p></article></div></section>
+<section id="resources" class="section section-dark"><div class="shell"><div class="section-heading"><div><div class="eyebrow">06 / PROJECT RESOURCES</div><h2>Explore the <span class="gradient-text">implementation.</span></h2></div><p>Source code, deployment instructions, and the embedding model used by the indexing pipeline.</p></div><div class="resource-grid">
+<a class="resource-card" href="https://github.com/Thrilokko228/rag-evaluation-and-monitoring" target="_blank" rel="noopener"><span class="resource-icon">⌘</span><span><small>SOURCE CODE · TESTS · CI</small><b>GitHub repository</b><em>Explore implementation ↗</em></span></a>
+<a class="resource-card" href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" target="_blank" rel="noopener"><span class="resource-icon">✳</span><span><small>384-DIMENSION EMBEDDINGS</small><b>all-MiniLM-L6-v2</b><em>View model card ↗</em></span></a>
+<a class="resource-card" href="https://huggingface.co/spaces/thrilokkotapati/rag-evaluation" target="_blank" rel="noopener"><span class="resource-icon">◫</span><span><small>PUBLIC PROJECT WEBSITE</small><b>Hugging Face Space</b><em>View Space source ↗</em></span></a></div></div></section></main>
+<footer class="footer shell"><a class="brand" href="#top"><span class="brand-mark">R</span><span>RAG<span class="brand-light"> / </span>LAB</span></a><span>Evaluate. Monitor. Improve.</span><span>Built as a local-first RAGOps project.</span></footer><script src="config.js"></script><script src="app.js"></script></body></html>
