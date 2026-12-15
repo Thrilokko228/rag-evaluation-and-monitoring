@@ -9,6 +9,7 @@ from backend.chunking import chunk_pages
 from backend.embeddings import EmbeddingModel, save_embeddings_cache, texts_hash
 from backend.monitoring import Monitoring
 from backend.pdf_processor import extract_pdf, preview_text
+from backend.upload_security import inspect_pdf_upload
 from backend.vector_store import VectorStore
 from config import DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE, DOCUMENTS_DIR, UPLOADS_DIR
 from database.db import get_connection, transaction
@@ -70,14 +71,25 @@ def _index_uploads(uploaded_files, chunk_size, chunk_overlap, reindex,
     total = len(uploaded_files)
     for i, ufile in enumerate(uploaded_files):
         status.text(f"Processing {ufile.name} ({i+1}/{total})")
-        # Save to uploads dir
-        save_path = UPLOADS_DIR / ufile.name
-        with open(save_path, "wb") as f:
-            f.write(ufile.getbuffer())
+        # Validate untrusted bytes before writing them to the upload directory.
+        raw = ufile.getvalue()
+        max_bytes = int(os.getenv("RAG_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
+        max_pages = int(os.getenv("RAG_MAX_PDF_PAGES", "500"))
+        try:
+            inspection = inspect_pdf_upload(
+                raw, ufile.name, max_bytes=max_bytes, max_pages=max_pages
+            )
+        except (ValueError, RuntimeError) as exc:
+            notification(f"Rejected {ufile.name}: {exc}", "error")
+            progress.progress((i + 1) / total)
+            continue
 
-        # Duplicate detection by hash
-        from backend.pdf_processor import compute_file_hash
-        fhash = compute_file_hash(save_path)
+        save_path = UPLOADS_DIR / inspection.filename
+        with open(save_path, "wb") as f:
+            f.write(raw)
+
+        # Duplicate detection by the already-computed SHA-256 digest.
+        fhash = inspection.sha256
         with get_connection() as conn:
             existing = conn.execute(
                 "SELECT id, status FROM documents WHERE file_hash = ?", (fhash,)
