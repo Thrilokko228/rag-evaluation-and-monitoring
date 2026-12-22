@@ -117,9 +117,11 @@ filesystem, and network restrictions. Do not expose the local backend publicly.
 The project uses local inference and local persistence by default. No paid hosted LLM API is required for the described local workflow. The public website does not receive or retain the user's PDFs.
 
 
-## Hosted Hugging Face demo
+## Hosted Hugging Face demos
 
 The maintained public Space is a free CPU-friendly demo with PDF extraction, configurable chunking, TF-IDF retrieval, source-page citations, and transparent lexical retrieval evaluation. It uses session-scoped data and evidence-only answers; it does not claim hosted LLM, LangGraph, or RAGAS functionality. Do not upload confidential or regulated documents to the public demo.
 
-- [Open THRILOK AI RAG / LAB](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation)
+- [Open THRILOK AI PDF RAG Evaluation Studio](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation) — browser PDF extraction, configurable chunking, lexical evidence retrieval, citations, and CSV retrieval evaluation.
+- [Open Mini RAG Lab](https://huggingface.co/spaces/thrilokkotapati/mini-rag-lab) — browser BM25, optional dense embeddings, hybrid retrieval, and prompt inspection.
+- [Open consolidated legacy entry point](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation-and-monitoring) — redirects to the maintained PDF studio.
 - Hosted Space source mirror: [deployment/hf-space](deployment/hf-space/README.md)
