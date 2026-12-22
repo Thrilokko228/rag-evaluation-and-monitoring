@@ -119,7 +119,7 @@ The project uses local inference and local persistence by default. No paid hoste
 
 ## Hosted Hugging Face demos
 
-The maintained public Space is a free CPU-friendly demo with PDF extraction, configurable chunking, TF-IDF retrieval, source-page citations, and transparent lexical retrieval evaluation. It uses session-scoped data and evidence-only answers; it does not claim hosted LLM, LangGraph, or RAGAS functionality. Do not upload confidential or regulated documents to the public demo.
+The maintained public Space is a free CPU-friendly demo with PDF extraction, configurable chunking, normalized lexical token-overlap retrieval, source-page citations, and transparent lexical retrieval evaluation. It uses session-scoped data and evidence-only answers; it does not claim hosted LLM, LangGraph, or RAGAS functionality. Do not upload confidential or regulated documents to the public demo.
 
 - [Open THRILOK AI PDF RAG Evaluation Studio](https://huggingface.co/spaces/thrilokkotapati/rag-evaluation) — browser PDF extraction, configurable chunking, lexical evidence retrieval, citations, and CSV retrieval evaluation.
 - [Open Mini RAG Lab](https://huggingface.co/spaces/thrilokkotapati/mini-rag-lab) — browser BM25, optional dense embeddings, hybrid retrieval, and prompt inspection.
