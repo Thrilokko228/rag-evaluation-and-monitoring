@@ -1,15 +1,18 @@
-# Hosted Hugging Face Space
+---
+title: THRILOK AI - RAG Lab
+emoji: 🧠
+colorFrom: indigo
+colorTo: blue
+sdk: static
+app_file: index.html
+pinned: false
+license: mit
+---
 
-The root Hugging Face Space is a public, CPU-friendly demo that uses pypdf and TF-IDF retrieval. It is intentionally separate from the full local stack.
+# THRILOK AI — PDF RAG Evaluation Studio
 
-## Hosted limitations
-- Session-scoped documents and index; no persistence.
-- Text-based PDFs only; scanned PDFs need OCR.
-- TF-IDF lexical retrieval and evidence-only output.
-- Evaluation reports lexical retrieval proxies, not RAGAS or LLM-as-judge scores.
-- No hosted Ollama, LangGraph agent, or cross-encoder reranker.
+This directory mirrors the public browser-only Hugging Face Space at https://huggingface.co/spaces/thrilokkotapati/rag-evaluation.
 
-Do not upload confidential, patient, or regulated documents to the public Space.
+The demo extracts text from PDFs in the browser, chunks it, ranks evidence with a normalized lexical token-overlap baseline, displays source-page citations, and evaluates retrieval using transparent lexical proxies. It does not run a hosted LLM, LangGraph, RAGAS, OCR, or persistent backend. Documents remain in the browser session.
 
-## Full local application
-Run the repository's Streamlit app and FastAPI service locally for persistent ChromaDB, sentence-transformer embeddings, local Ollama, SQLite monitoring, and experiment history. See README.md and deployment/LIVE_BACKEND.md.
+For the full local-first FastAPI + ChromaDB + Ollama implementation, see the repository root README and deployment/LIVE_BACKEND.md.
